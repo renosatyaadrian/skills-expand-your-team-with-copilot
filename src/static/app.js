@@ -40,6 +40,9 @@ document.addEventListener("DOMContentLoaded", () => {
   let searchQuery = "";
   let currentDay = "";
   let currentTimeRange = "";
+  const sharedActivity = new URLSearchParams(window.location.search).get(
+    "activity"
+  );
 
   // Authentication state
   let currentUser = null;
@@ -304,6 +307,85 @@ document.addEventListener("DOMContentLoaded", () => {
     return details.schedule;
   }
 
+  function createActivityShareUrl(activityName) {
+    const shareUrl = new URL(window.location.href);
+    shareUrl.search = "";
+    shareUrl.hash = "";
+    shareUrl.searchParams.set("activity", activityName);
+    return shareUrl.toString();
+  }
+
+  async function copyShareLink(shareUrl) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(shareUrl);
+      return;
+    }
+
+    const copyField = document.createElement("textarea");
+    copyField.value = shareUrl;
+    copyField.setAttribute("readonly", "");
+    copyField.className = "copy-field";
+    document.body.appendChild(copyField);
+    copyField.select();
+    const copied = document.execCommand("copy");
+    copyField.remove();
+
+    if (!copied) {
+      throw new Error("The activity link could not be copied.");
+    }
+  }
+
+  async function shareActivity(platform, activityName, details) {
+    const shareUrl = createActivityShareUrl(activityName);
+    const shareText = `Join me for ${activityName} at Mergington High School! ${details.description}`;
+    const encodedUrl = encodeURIComponent(shareUrl);
+    const encodedText = encodeURIComponent(shareText);
+
+    try {
+      if (platform === "native" && navigator.share) {
+        await navigator.share({
+          title: activityName,
+          text: shareText,
+          url: shareUrl,
+        });
+        return;
+      }
+
+      if (platform === "native" || platform === "copy") {
+        await copyShareLink(shareUrl);
+        showMessage(`Link copied for ${activityName}.`, "success");
+        return;
+      }
+
+      const socialUrls = {
+        facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+        x: `https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`,
+        whatsapp: `https://wa.me/?text=${encodeURIComponent(
+          `${shareText} ${shareUrl}`
+        )}`,
+        email: `mailto:?subject=${encodeURIComponent(
+          `Mergington activity: ${activityName}`
+        )}&body=${encodeURIComponent(`${shareText}\n\n${shareUrl}`)}`,
+      };
+
+      const destination = socialUrls[platform];
+      if (!destination) {
+        throw new Error("This sharing option is not available.");
+      }
+
+      if (platform === "email") {
+        window.location.href = destination;
+      } else {
+        window.open(destination, "_blank", "noopener,noreferrer");
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        showMessage("We could not share this activity. Please try again.", "error");
+        console.error("Error sharing activity:", error);
+      }
+    }
+  }
+
   // Function to determine activity type (this would ideally come from backend)
   function getActivityType(activityName, description) {
     const name = activityName.toLowerCase();
@@ -552,6 +634,29 @@ document.addEventListener("DOMContentLoaded", () => {
             .join("")}
         </ul>
       </div>
+      <div class="share-options">
+        <span class="share-label">Share with friends</span>
+        <div class="share-buttons">
+          <button type="button" class="share-button share-native" data-share-platform="native">
+            Share
+          </button>
+          <button type="button" class="share-button share-facebook" data-share-platform="facebook" aria-label="Share on Facebook" title="Share on Facebook">
+            <span aria-hidden="true">f</span>
+          </button>
+          <button type="button" class="share-button share-x" data-share-platform="x" aria-label="Share on X" title="Share on X">
+            <span aria-hidden="true">X</span>
+          </button>
+          <button type="button" class="share-button share-whatsapp" data-share-platform="whatsapp" aria-label="Share on WhatsApp" title="Share on WhatsApp">
+            <span aria-hidden="true">WA</span>
+          </button>
+          <button type="button" class="share-button share-email" data-share-platform="email" aria-label="Share by email" title="Share by email">
+            <span aria-hidden="true">@</span>
+          </button>
+          <button type="button" class="share-button share-copy" data-share-platform="copy" aria-label="Copy activity link" title="Copy activity link">
+            <span aria-hidden="true">🔗</span>
+          </button>
+        </div>
+      </div>
       <div class="activity-card-actions">
         ${
           currentUser
@@ -586,6 +691,13 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       }
     }
+
+    const shareButtons = activityCard.querySelectorAll(".share-button");
+    shareButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        shareActivity(button.dataset.sharePlatform, name, details);
+      });
+    });
 
     activitiesList.appendChild(activityCard);
   }
@@ -862,6 +974,10 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // Initialize app
+  if (sharedActivity) {
+    searchQuery = sharedActivity;
+    searchInput.value = sharedActivity;
+  }
   checkAuthentication();
   initializeFilters();
   fetchActivities();

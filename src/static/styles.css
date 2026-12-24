@@ -184,10 +184,84 @@ section h3 {
 }
 
 .activity-card-actions {
-  margin-top: auto;
   padding-top: 10px;
   display: flex;
   justify-content: center;
+}
+
+.share-options {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light);
+}
+
+.share-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: bold;
+}
+
+.share-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.share-button {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 15px;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: bold;
+}
+
+.share-button:hover {
+  filter: brightness(0.9);
+  transform: translateY(-1px);
+}
+
+.share-button:focus-visible {
+  outline: 3px solid var(--secondary-light);
+  outline-offset: 2px;
+}
+
+.share-native {
+  flex: 1 1 auto;
+  background-color: var(--primary);
+}
+
+.share-facebook {
+  background-color: #1877f2;
+}
+
+.share-x {
+  background-color: #111111;
+}
+
+.share-whatsapp {
+  background-color: #128c4e;
+}
+
+.share-email {
+  background-color: #5f6368;
+}
+
+.share-copy {
+  background-color: var(--secondary);
+}
+
+.copy-field {
+  position: fixed;
+  left: -9999px;
+  top: 0;
 }
 
 /* Activity Tag */
