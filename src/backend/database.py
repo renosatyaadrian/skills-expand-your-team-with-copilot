@@ -165,14 +165,14 @@ initial_activities = {
         "participants": ["william@mergington.edu", "jacob@mergington.edu"]
     },
     "Manga Maniacs": {
-        "description": "Dive into epic Japanese manga adventures, from bold heroes and rivalries to unforgettable worlds and plot twists.",
-        "schedule": "Tuesdays at 7pm",
+        "description": "Step into the vibrant world of Japanese manga with dramatic rivalries, iconic heroes, and page-turning story arcs every week.",
+        "schedule": "Tuesdays, 5:00 PM - 6:00 PM",
         "schedule_details": {
             "days": ["Tuesday"],
-            "start_time": "19:00",
-            "end_time": "20:00"
+            "start_time": "17:00",
+            "end_time": "18:00"
         },
-        "max_participants": 15,
+        "max_participants": 25,
         "participants": []
     }
 }
