@@ -7,6 +7,7 @@ A super simple website application that allows students to view and sign up for 
 - View all available extracurricular activities
 - Share activities through social media, email, or a copied link
 - Sign up for activities
+- Switch between light and dark mode
 
 ## Development Guide
 
